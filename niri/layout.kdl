@@ -1,0 +1,21 @@
+// ── Геометрия ─────────────────────────────────────────────────────────
+
+layout {
+    background-color "transparent"
+
+    gaps 16
+
+    // Сфокусированная колонка всегда держится по центру экрана
+    center-focused-column "on-overflow"
+    always-center-single-column
+
+    // Пресеты ширин переключались бы Mod+R — бинды убраны,
+    // значения оставлены: Mod+F задаёт ширину напрямую.
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+}

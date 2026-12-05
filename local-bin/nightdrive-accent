@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Map the generated Night Drive primary hue to a GNOME accent preset."""
+import colorsys
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+PRESETS = {
+    'red': 358, 'orange': 23, 'yellow': 47, 'green': 145, 'teal': 175,
+    'blue': 211, 'purple': 267, 'pink': 318,
+}
+
+
+def preset(color):
+    rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    hue, saturation, _ = colorsys.rgb_to_hsv(*rgb)
+    if saturation < 0.12:
+        return 'slate'
+    return min(PRESETS, key=lambda name: abs((hue * 360 - PRESETS[name] + 180) % 360 - 180))
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']:
+        assert [preset(c) for c in ('#a0a0a0', '#fc6d76', '#9dcbfb', '#ceb0fa', '#58d2cc')] == ['slate', 'red', 'blue', 'purple', 'teal']
+    else:
+        palette = Path.home() / '.config/quickshell/nightdrive/theme/colors.json'
+        accent = preset(json.loads(palette.read_text())['neon'])
+        subprocess.run(['gsettings', 'set', 'org.gnome.desktop.interface', 'accent-color', accent], check=True)

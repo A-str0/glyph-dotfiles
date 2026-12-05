@@ -1,0 +1,43 @@
+[config]
+# Палитра всегда тёмная («Night Drive» — ночная тема).
+mode = "dark"
+
+# ── Шаблоны: куда matugen раскладывает палитру ─────────────────────
+# Добавить новое приложение = дописать секцию [templates.*] с файлом
+# в templates/ и путём вывода. Переменные вида {{colors.primary.dark.hex}}.
+
+[templates.starship]
+input_path = "__HOME__/.config/matugen/templates/starship.toml.t"
+output_path = "__HOME__/.config/starship.toml"
+
+[templates.niri_colors]
+input_path = "__HOME__/.config/matugen/templates/colors.kdl.t"
+output_path = "__HOME__/.config/niri/colors.kdl"
+
+[templates.shell_palette]
+input_path = "__HOME__/.config/matugen/templates/colors.json.t"
+output_path = "__HOME__/.config/quickshell/nightdrive/theme/colors.json"
+
+[templates.kitty_theme]
+input_path = "__HOME__/.config/matugen/templates/kitty-theme.conf.t"
+output_path = "__HOME__/.config/kitty/theme-current.conf"
+
+[templates.gtk3_theme]
+input_path = "__HOME__/.config/matugen/templates/gtk3.css.t"
+output_path = "__HOME__/.config/gtk-3.0/gtk.css"
+
+[templates.gtk4_theme]
+input_path = "__HOME__/.config/matugen/templates/gtk4.css.t"
+output_path = "__HOME__/.config/gtk-4.0/gtk.css"
+
+[templates.qt6ct_palette]
+input_path = "__HOME__/.config/matugen/templates/qt6ct.conf.t"
+output_path = "__HOME__/.config/qt6ct/colors/current.conf"
+
+[templates.qt5ct_palette]
+input_path = "__HOME__/.config/matugen/templates/qt5ct.conf.t"
+output_path = "__HOME__/.config/qt5ct/colors/current.conf"
+
+[templates.zed_theme]
+input_path = "__HOME__/.config/matugen/templates/zed-theme.json.t"
+output_path = "__HOME__/.config/zed/themes/night-drive.json"

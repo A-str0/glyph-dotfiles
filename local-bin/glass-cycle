@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Тумблер стекла niri (Mod+X): glass ↔ solid.
+# Перезаписывает ~/.config/niri/effects.kdl — niri следит за файлом и
+# перечитывает конфиг живьём, рестарт не нужен.
+set -u
+STATE_DIR="$HOME/.local/state/glass"
+MODE_FILE="$STATE_DIR/mode"
+EFFECTS="$HOME/.config/niri/effects.kdl"
+mkdir -p "$STATE_DIR" "$(dirname "$EFFECTS")"
+
+mode=0
+[[ -f "$MODE_FILE" ]] && mode="$(cat "$MODE_FILE" 2>/dev/null || echo 0)"
+mode=$(( 1 - mode ))   # 0 glass ↔ 1 solid
+
+header='// ── Стекло окон (генерирует glass-cycle, Mod+X) ──
+// Режимы: 0 glass (блюр + 85%) / 1 solid (без эффектов).'
+
+if [[ "$mode" -eq 0 ]]; then
+    body='
+// Блюр фона у всех окон (за прозрачными 85%).
+window-rule {
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    opacity 0.85
+}'
+else
+    body=''
+fi
+
+printf '%s\n%s\n' "$header" "$body" > "$EFFECTS"
+echo "$mode" > "$MODE_FILE"
+if [[ "$mode" -eq 0 ]]; then
+    msg="glass: блюр + 85%"
+else
+    msg="solid: без эффектов"
+fi
+notify-send -t 1800 -h string:x-canonical-private-synchronous:glass "Стекло" "$msg" 2>/dev/null || echo "$msg"

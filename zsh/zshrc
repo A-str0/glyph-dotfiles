@@ -1,0 +1,115 @@
+# ~/.zshrc — interactive shell configuration
+
+# --- History ---
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY          # share history between terminals
+setopt HIST_IGNORE_ALL_DUPS   # drop duplicate entries
+setopt HIST_REDUCE_BLANKS     # trim extra whitespace
+setopt EXTENDED_HISTORY       # save timestamps
+
+# --- Options ---
+setopt AUTO_CD                # type a dir name to cd into it
+setopt CORRECT                # "did you mean..." for typos
+setopt INTERACTIVE_COMMENTS   # allow # comments in interactive shell
+setopt AUTO_PUSHD             # каждый cd — в стек; cd -<Tab> прыжки назад
+setopt PUSHD_IGNORE_DUPS      # без дублей в стеке каталогов
+
+# --- Completion ---
+autoload -Uz compinit colors
+mkdir -p ~/.cache/zsh
+compinit -d ~/.cache/zsh/zcompdump
+colors
+zstyle ':completion:*' menu select                                  # arrows to pick
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'              # case-insensitive
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '%F{blue}-- %d --%f'
+zstyle ':completion:*:warnings' format '%F{red}-- no matches --%f'
+
+# --- Keys ---
+bindkey '^[[1;5C' forward-word   # Ctrl+Right
+bindkey '^[[1;5D' backward-word  # Ctrl+Left
+bindkey '^H' backward-kill-word  # Ctrl+Backspace — удалить слово слева
+bindkey '\e[127;5u' backward-kill-word  # (если терминал шлёт CSI-u)
+bindkey '^[[3;5~' kill-word      # Ctrl+Delete — удалить слово справа
+
+# --- Prompt: starship «Night Drive» (тема: ~/.config/starship.toml) ---
+command -v starship >/dev/null && eval "$(starship init zsh)"
+
+# --- Aliases ---
+alias pls='sudo'
+alias please='sudo'
+
+# eza/bat: до установки пакетов — деградация до классики
+if command -v eza >/dev/null; then
+  alias ls='eza --icons --group-directories-first'
+  alias ll='eza -lah --icons --git --group-directories-first'
+  alias la='eza -a --icons --group-directories-first'
+  alias tree='eza --tree --icons --group-directories-first'
+else
+  alias ls='ls --color=auto'
+  alias ll='ls -lah'
+  alias la='ls -A'
+fi
+command -v bat >/dev/null && alias cat='bat --paging=never'
+alias grep='grep --color=auto'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias v='vim'
+alias mk='mkdir -p'
+alias df='df -h'
+alias free='free -h'
+alias pacu='sudo pacman -Syu'
+alias paci='sudo pacman -S'
+alias pacs='pacman -Ss'
+alias pacq='pacman -Qs'
+alias pacr='sudo pacman -Rns'
+alias yays='yay -Ss'
+
+# Глобальные алиасы — срабатывают как часть пайпа: ps aux G nginx
+alias -g G='| grep --color=auto'
+alias -g L='| less'
+alias -g H='| head'
+
+# --- Подсказка при «command not found» ---
+command_not_found_handler() {
+  echo "zsh: command not found: $1 — нужен sudo? тогда: pls $1"
+}
+
+# --- fzf: Ctrl+T — вставить файл, Alt+C — cd (Ctrl+R отдан atuin) ---
+if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
+  source /usr/share/fzf/key-bindings.zsh
+  source /usr/share/fzf/completion.zsh
+  # палитра в тон starship «Night Drive»
+  export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=sharp --info=inline --color=fg:#dce3f2,bg+:#2b3245,hl:#7dcfff,hl+:#7dcfff,info:#5b6785,prompt:#c397f5,pointer:#ff6b7f,marker:#7fe08c,spinner:#7fe08c,header:#5b6785,border:#3b4261'
+  export FZF_CTRL_T_OPTS='--preview "bat -n --color=always --line-range :200 {} 2>/dev/null || eza -a --icons --color=always {}"'
+  export FZF_ALT_C_OPTS='--preview "eza -a --icons --color=always --group-directories-first {}"'
+fi
+
+# --- atuin: Ctrl+R — поиск по всей истории (sqlite-база) ---
+command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
+
+# --- zoxide: z <часть пути> — умный cd ---
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# --- Plugins (должны быть в конце) ---
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# AUR-плагины: подсказки про существующие алиасы + автозакрытие скобок
+[[ -f /usr/share/zsh/plugins/zsh-you-should-use/you-should-use.plugin.zsh ]] && \
+  source /usr/share/zsh/plugins/zsh-you-should-use/you-should-use.plugin.zsh
+[[ -f /usr/share/zsh/plugins/zsh-autopair/zsh-autopair.plugin.zsh ]] && \
+  source /usr/share/zsh/plugins/zsh-autopair/zsh-autopair.plugin.zsh
+
+# важно: autopair перебивает ^H своим autopair-delete — возвращаем удаление слова
+bindkey '^H' backward-kill-word
+bindkey '\e[127;5u' backward-kill-word
+[[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]] && {
+  source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+  bindkey '^[[A' history-substring-search-up     # Up: поиск по подстроке
+  bindkey '^[[B' history-substring-search-down   # Down
+  bindkey -M emacs '^P' history-substring-search-up
+  bindkey -M emacs '^N' history-substring-search-down
+}

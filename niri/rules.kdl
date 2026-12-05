@@ -1,0 +1,32 @@
+// ── Правила окон ──────────────────────────────────────────────────────
+
+// Скруглённые углы у всех окон
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+    draw-border-with-background false
+    default-column-width {}
+}
+
+// Picture-in-Picture плеер браузера — плавающим окном
+window-rule {
+    match app-id=r#"zen$"# title=r#"Picture-in-Picture"#
+    match app-id=r#"firefox$"# title=r#"Picture-in-Picture"#
+    match app-id=r#"chromium$"# title=r#"Picture-in-Picture"#
+    open-floating true
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+}
+
+// Backdrop wallpaper
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+
+    // move to while-focus logic
+    opacity 0.5
+    background-effect {
+        blur true
+        noise 0.05
+        saturation 1.2
+    }
+}

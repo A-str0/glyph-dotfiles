@@ -1,0 +1,20 @@
+// ── Приложения ────────────────────────────────────────────────────────
+// KDL не умеет переменные, поэтому «переменные» — это файл: каждый запуск
+// приложения живёт здесь, смена приложения = правка одной строки.
+
+binds {
+    // Терминал
+    Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+
+    // Files
+    Mod+E hotkey-overlay-title="Open a File Manager: nautilus" { spawn "nautilus"; }
+
+    // Браузер
+    Mod+W hotkey-overlay-title="Open a Browser: zen" { spawn "zen-browser"; }
+
+    // Лаунчер приложений
+    Mod+D hotkey-overlay-title="Launcher: nightdrive" { spawn-sh "qs -c nightdrive ipc call launcher toggle"; }
+
+    // Блокировка экрана
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+}

@@ -1,0 +1,35 @@
+// ── Night Drive · niri ────────────────────────────────────────────────
+// Главный файл — только подключение модулей и глобальные опции.
+// Конфиг живой: сохранение любого файла = мгновенная перезагрузка.
+//
+// Структура:
+//   apps.kdl        — все запуски приложений («переменные» приложений)
+//   input.kdl       — клавиатура, тачпад, мышь, фокус за курсором
+//   layout.kdl      — геометрия: гэпы, центрирование, ширины
+//   colors.kdl      — палитра Night Drive (кольцо, тень)
+//   animations.kdl  — анимации + кастомные шейдеры
+//   rules.kdl       — правила окон (углы, прозрачность)
+//   binds.kdl       — все остальные клавиши
+//   shaders/        — GLSL-шейдеры анимаций
+
+include "apps.kdl"
+include "input.kdl"
+include "layout.kdl"
+include "colors.kdl"
+include "animations.kdl"
+include "rules.kdl"
+include "effects.kdl"
+include "binds.kdl"
+
+// Просим приложения убрать клиентские декорации (GTK-полоски с заголовком
+// и кнопками). Нiri сам рисует кольцо фокуса и тень.
+// Вступает в силу после перезапуска приложений.
+prefer-no-csd
+
+// Путь для скриншотов.
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Автостарт оболочки Night Drive (рамка, островок, лаунчер).
+// Use the lower-memory Qt Quick loop only for Night Drive.
+spawn-at-startup "env" "QSG_RENDER_LOOP=basic" "qs" "-c" "nightdrive"
+spawn-at-startup "wallpaper" "restore"

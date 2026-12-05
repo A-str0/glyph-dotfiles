@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# wallpaper — утилита управления обоями и палитрой «Night Drive».
+#
+# Смена обоев = перезапуск swaybg + перегенерация палитры matugen
+# (шаблоны ~/.config/matugen/config.toml → starship/niri/kitty/шелл).
+#
+# Использование:
+#   wallpaper list           список обоев: name<TAB>current<TAB>path
+#   wallpaper set <файл>     применить обои (в т.ч. вне каталога обоев)
+#   wallpaper next           случайные обои из каталога
+#   wallpaper current        путь текущих обоев
+#
+# Каталог обоев: ${WALLPAPER_DIR:-~/Pictures/Wallpapers}
+
+set -euo pipefail
+
+DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+CURRENT_FILE="$STATE_DIR/current"
+MATUGEN_CFG="$HOME/.config/matugen/config.toml"
+
+die() { echo "wallpaper: $*" >&2; exit 1; }
+
+list_images() {
+	[[ -d "$DIR" ]] || return 0
+	find "$DIR" -maxdepth 1 -type f \
+		-regextype posix-extended \
+		-iregex '.*\.(png|jpg|jpeg|webp|bmp|gif|avif)' \
+		| sort -f
+}
+
+cmd_restore() {
+	# Обои при старте сессии: последнее применённое из state (без matugen —
+	# палитра уже в конфигах; matugen на старте только тормозит).
+	local cur="$STATE_DIR/current"
+	[[ -f "$cur" ]] || { log "нет сохранённых обоев — пропускаю restore"; return 0; }
+	local img; img="$(cat "$cur")"
+	if [[ -f "$img" ]]; then
+		pkill -x swaybg 2>/dev/null || true
+		setsid swaybg -i "$img" -m fill >/dev/null 2>&1 < /dev/null &
+		log "restore: $img"
+	else
+		log "файл обоев исчез: $img"
+	fi
+}
+
+cmd_set() {
+	local img="${1:-}"
+	[[ -n "$img" ]] || die "set: укажи файл (wallpaper set <файл>)"
+	[[ -f "$img" ]] || die "нет файла: $img"
+	[[ -f "$MATUGEN_CFG" ]] || die "нет конфига matugen: $MATUGEN_CFG"
+
+	mkdir -p "$STATE_DIR"
+
+	# Старый swaybg умирает, новый — в своей сессии (переживает exit скрипта).
+	pkill -x swaybg 2>/dev/null || true
+	setsid swaybg -i "$img" -m fill </dev/null >/dev/null 2>&1 &
+
+	printf '%s\n' "$img" > "$CURRENT_FILE"
+
+	matugen image "$img" --config "$MATUGEN_CFG" --prefer saturation --mode dark --quiet
+	"$HOME/.local/bin/nightdrive-accent" || echo 'wallpaper: не удалось применить системный акцент' >&2
+	echo "ok: $img"
+}
+
+cmd_next() {
+	local imgs=()
+	mapfile -t imgs < <(list_images)
+	((${#imgs[@]} > 0)) || die "каталог пуст: $DIR"
+	cmd_set "${imgs[RANDOM % ${#imgs[@]}]}"
+}
+
+cmd_list() {
+	local cur=""
+	[[ -f "$CURRENT_FILE" ]] && cur="$(<"$CURRENT_FILE")"
+	local img name
+	while IFS= read -r img; do
+		name="${img##*/}"
+		name="${name%.*}"
+		printf '%s\t%s\t%s\n' "$name" "$([[ "$img" == "$cur" ]] && echo 1 || echo 0)" "$img"
+	done < <(list_images)
+}
+
+case "${1:-help}" in
+list) cmd_list ;;
+set) shift || true; cmd_set "${1:-}" ;;
+next) cmd_next ;;
+restore) cmd_restore ;;
+current)
+	[[ -f "$CURRENT_FILE" ]] && cat "$CURRENT_FILE" || die "обои ещё не применялись"
+	;;
+help|*)
+	sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+	;;
+esac
