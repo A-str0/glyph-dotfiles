@@ -4,7 +4,7 @@ overview {
     backdrop-color "#000000"
 }
 
-// ── Палитра Night Drive ───────────────────────────────────────────────
+// ── Палитра Glyph ───────────────────────────────────────────────
 // СГЕНЕРИРОВАНО matugen (wallpaper set). Шаблон: ~/.config/matugen/templates/colors.kdl.t
 //   ink   #1c2333 · paper #dce3f2 · neon  #7dcfff · plasma #c397f5
 //   ember #ffcf6b · grass #7fe08c · blood #ff6b7f · steel #5b6785

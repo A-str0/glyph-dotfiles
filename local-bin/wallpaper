@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wallpaper — утилита управления обоями и палитрой «Night Drive».
+# wallpaper — утилита управления обоями и палитрой «Glyph».
 #
 # Смена обоев = перезапуск swaybg + перегенерация палитры matugen
 # (шаблоны ~/.config/matugen/config.toml → starship/niri/kitty/шелл).
@@ -59,7 +59,7 @@ cmd_set() {
 	printf '%s\n' "$img" > "$CURRENT_FILE"
 
 	matugen image "$img" --config "$MATUGEN_CFG" --prefer saturation --mode dark --quiet
-	"$HOME/.local/bin/nightdrive-accent" || echo 'wallpaper: не удалось применить системный акцент' >&2
+	"$HOME/.local/bin/glyph-accent" || echo 'wallpaper: не удалось применить системный акцент' >&2
 	echo "ok: $img"
 }
 

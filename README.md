@@ -11,17 +11,17 @@ git и Kitty можно использовать отдельно от шелл�
 
 | Каталог | Что это | Устанавливается модулем |
 |---|---|---|
-| `quickshell/nightdrive/` | оболочка: рамка, островок (часы/CPU/RAM/трей/уведомления), лаунчер Mod+D | `shell` |
+| `quickshell/glyph/` | оболочка: рамка, островок (часы/CPU/RAM/трей/уведомления), лаунчер Mod+D | `shell` |
 | `niri/` | конфиги композитора (модульный kdl) | `niri` |
 | `kitty/` | терминал | `kitty` |
 | `matugen/` | исходники палитры: шаблоны → starship, niri, kitty, GTK, Qt, Zed, шелл | `theme` |
 | `gtk/`, `gtk4/`, `zed/`, `environment.d/` | ручные части GTK/Zed/окружения | `theme` |
-| `local-bin/` | `wallpaper`, `nightdrive-accent`, `glass-cycle` | `scripts` |
+| `local-bin/` | `wallpaper`, `glyph-accent`, `glass-cycle` | `scripts` |
 | `zsh/` | `~/.zshrc` | `shell-config` |
 | `dbus/services/` | заглушка, чтобы mako не перехватывал уведомления | `shell` |
 
 Сгенерированные файлы (`niri/colors.kdl`, `kitty/theme-current.conf`,
-`zed/themes/night-drive.json`) лежат как рабочие дефолты; `wallpaper set`
+`zed/themes/glyph.json`) лежат как рабочие дефолты; `wallpaper set`
 перегенерирует их из шаблонов matugen на вашей машине.
 
 ## Установка
@@ -55,6 +55,6 @@ git clone <repo> ~/dotfiles && cd ~/dotfiles
 
 ## Название
 
-«Glyph» — имя репозитория; тема и шелл внутри по-прежнему называются Night Drive (переименование внутренней темы не входило в задачу).
-Внутреннее имя конфига QuickShell (`qs -c nightdrive`) менять нельзя без правки
-автозапуска и хоткеев в niri.
+Проект называется **Glyph**: репозиторий, тема и QuickShell-шелл
+(`qs -c glyph`). Если меняете имя конфига — правьте автозапуск и хоткеи
+в niri (`spawn-at-startup`, `binds.kdl`, `apps.kdl`).

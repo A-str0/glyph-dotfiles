@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — модульная установка dotfiles «Night Drive».
+# install.sh — модульная установка dotfiles «Glyph».
 #
 # Использование:
 #   ./install.sh                # интерактивное меню
@@ -142,24 +142,24 @@ suggest_packages() {
 module_shell() {
 	info "модуль shell: QuickShell-оболочка (Niri-only, см. README)"
 	dim "  ВНИМАНИЕ: требует niri (модуль niri). На других композиторах не работает."
-	file "quickshell/nightdrive/shell.qml"          "$CONF/quickshell/nightdrive/shell.qml"
-	file "quickshell/nightdrive/bar/qmldir"         "$CONF/quickshell/nightdrive/bar/qmldir"
-	file "quickshell/nightdrive/launcher/qmldir"    "$CONF/quickshell/nightdrive/launcher/qmldir"
-	file "quickshell/nightdrive/services/qmldir"    "$CONF/quickshell/nightdrive/services/qmldir"
-	file "quickshell/nightdrive/theme/qmldir"       "$CONF/quickshell/nightdrive/theme/qmldir"
-	file "quickshell/nightdrive/ui/qmldir"          "$CONF/quickshell/nightdrive/ui/qmldir"
+	file "quickshell/glyph/shell.qml"          "$CONF/quickshell/glyph/shell.qml"
+	file "quickshell/glyph/bar/qmldir"         "$CONF/quickshell/glyph/bar/qmldir"
+	file "quickshell/glyph/launcher/qmldir"    "$CONF/quickshell/glyph/launcher/qmldir"
+	file "quickshell/glyph/services/qmldir"    "$CONF/quickshell/glyph/services/qmldir"
+	file "quickshell/glyph/theme/qmldir"       "$CONF/quickshell/glyph/theme/qmldir"
+	file "quickshell/glyph/ui/qmldir"          "$CONF/quickshell/glyph/ui/qmldir"
 	# остальные файлы шелла — рекурсивно, кроме qmldir-дублей выше
 	if [[ "$DRY" != 1 ]]; then
-		(cd "$DOTFILES_DIR/quickshell/nightdrive" && find . -type f ! -name qmldir -print0) |
+		(cd "$DOTFILES_DIR/quickshell/glyph" && find . -type f ! -name qmldir -print0) |
 		while IFS= read -r -d '' f; do
-			file "quickshell/nightdrive/${f#./}" "$CONF/quickshell/nightdrive/${f#./}"
+			file "quickshell/glyph/${f#./}" "$CONF/quickshell/glyph/${f#./}"
 		done
 	else
-		dim "  plan: quickshell/nightdrive/** (все файлы)"
+		dim "  plan: quickshell/glyph/** (все файлы)"
 	fi
 	file "dbus/services/fr.emersion.mako.service"   "$STATE_LOCAL/dbus-1/services/fr.emersion.mako.service"
 	dim "  пост-шаг: маска mako → systemctl --user mask mako.service"
-	dim "  автозапуск: прописывается модулем niri (spawn-at-startup qs -c nightdrive)"
+	dim "  автозапуск: прописывается модулем niri (spawn-at-startup qs -c glyph)"
 	deps_check "quickshell niri"
 }
 
@@ -198,16 +198,16 @@ module_theme() {
 	file "gtk/settings.ini"   "$CONF/gtk-3.0/settings.ini"
 	file "gtk4/settings.ini"  "$CONF/gtk-4.0/settings.ini"
 	file "zed/settings.json"  "$CONF/zed/settings.json"
-	file "zed/themes/night-drive.json" "$CONF/zed/themes/night-drive.json"
+	file "zed/themes/glyph.json" "$CONF/zed/themes/glyph.json"
 	file "environment.d/50-qt-wayland.conf" "$CONF/environment.d/50-qt-wayland.conf"
 	dim "  пост-шаг: примените обои → wallpaper set <файл> (перегенерирует палитру)"
 	deps_check "matugen"
 }
 
 module_scripts() {
-	info "модуль scripts: wallpaper / nightdrive-accent / glass-cycle"
+	info "модуль scripts: wallpaper / glyph-accent / glass-cycle"
 	local s
-	for s in wallpaper nightdrive-accent glass-cycle; do
+	for s in wallpaper glyph-accent glass-cycle; do
 		file "local-bin/$s" "$HOME/.local/bin/$s"
 		if [[ "$DRY" != 1 ]]; then chmod +x "$HOME/.local/bin/$s"; fi
 	done

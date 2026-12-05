@@ -1,6 +1,6 @@
 // Base: Telegram Desktop v7.2.9, GPLv3 with OpenSSL exception.
 // https://github.com/telegramdesktop/tdesktop/blob/v7.2.9/Telegram/Resources/night-custom-base.tdesktop-theme
-// Night Drive maps the main UI to wallpaper colors; other roles retain the upstream night colors.
+// Glyph maps the main UI to wallpaper colors; other roles retain the upstream night colors.
 windowBg: {{colors.surface.dark.hex}};
 windowFg: {{colors.on_surface.dark.hex}};
 windowBgOver: {{colors.surface_container_high.dark.hex}};

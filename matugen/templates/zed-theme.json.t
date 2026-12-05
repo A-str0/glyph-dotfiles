@@ -1,10 +1,10 @@
 {
   "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
-  "name": "Night Drive",
-  "author": "Night Drive",
+  "name": "Glyph",
+  "author": "Glyph",
   "themes": [
     {
-      "name": "Night Drive Dark",
+      "name": "Glyph Dark",
       "appearance": "dark",
       "style": {
         "background": "{{colors.surface.dark.hex}}",
@@ -61,7 +61,7 @@
       }
     },
     {
-      "name": "Night Drive Light",
+      "name": "Glyph Light",
       "appearance": "light",
       "style": {
         "background": "{{colors.surface.light.hex}}",

@@ -1,5 +1,5 @@
 [config]
-# Палитра всегда тёмная («Night Drive» — ночная тема).
+# Палитра всегда тёмная («Glyph» — ночная тема).
 mode = "dark"
 
 # ── Шаблоны: куда matugen раскладывает палитру ─────────────────────
@@ -16,7 +16,7 @@ output_path = "__HOME__/.config/niri/colors.kdl"
 
 [templates.shell_palette]
 input_path = "__HOME__/.config/matugen/templates/colors.json.t"
-output_path = "__HOME__/.config/quickshell/nightdrive/theme/colors.json"
+output_path = "__HOME__/.config/quickshell/glyph/theme/colors.json"
 
 [templates.kitty_theme]
 input_path = "__HOME__/.config/matugen/templates/kitty-theme.conf.t"
@@ -40,4 +40,4 @@ output_path = "__HOME__/.config/qt5ct/colors/current.conf"
 
 [templates.zed_theme]
 input_path = "__HOME__/.config/matugen/templates/zed-theme.json.t"
-output_path = "__HOME__/.config/zed/themes/night-drive.json"
+output_path = "__HOME__/.config/zed/themes/glyph.json"

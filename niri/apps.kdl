@@ -13,7 +13,7 @@ binds {
     Mod+W hotkey-overlay-title="Open a Browser: zen" { spawn "zen-browser"; }
 
     // Лаунчер приложений
-    Mod+D hotkey-overlay-title="Launcher: nightdrive" { spawn-sh "qs -c nightdrive ipc call launcher toggle"; }
+    Mod+D hotkey-overlay-title="Launcher: glyph" { spawn-sh "qs -c glyph ipc call launcher toggle"; }
 
     // Блокировка экрана
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }

@@ -1,4 +1,4 @@
-// ── Night Drive · niri ────────────────────────────────────────────────
+// ── Glyph · niri ────────────────────────────────────────────────
 // Главный файл — только подключение модулей и глобальные опции.
 // Конфиг живой: сохранение любого файла = мгновенная перезагрузка.
 //
@@ -6,7 +6,7 @@
 //   apps.kdl        — все запуски приложений («переменные» приложений)
 //   input.kdl       — клавиатура, тачпад, мышь, фокус за курсором
 //   layout.kdl      — геометрия: гэпы, центрирование, ширины
-//   colors.kdl      — палитра Night Drive (кольцо, тень)
+//   colors.kdl      — палитра Glyph (кольцо, тень)
 //   animations.kdl  — анимации + кастомные шейдеры
 //   rules.kdl       — правила окон (углы, прозрачность)
 //   binds.kdl       — все остальные клавиши
@@ -29,7 +29,7 @@ prefer-no-csd
 // Путь для скриншотов.
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
-// Автостарт оболочки Night Drive (рамка, островок, лаунчер).
-// Use the lower-memory Qt Quick loop only for Night Drive.
-spawn-at-startup "env" "QSG_RENDER_LOOP=basic" "qs" "-c" "nightdrive"
+// Автостарт оболочки Glyph (рамка, островок, лаунчер).
+// Use the lower-memory Qt Quick loop only for Glyph.
+spawn-at-startup "env" "QSG_RENDER_LOOP=basic" "qs" "-c" "glyph"
 spawn-at-startup "wallpaper" "restore"

@@ -34,7 +34,7 @@ bindkey '^H' backward-kill-word  # Ctrl+Backspace — удалить слово 
 bindkey '\e[127;5u' backward-kill-word  # (если терминал шлёт CSI-u)
 bindkey '^[[3;5~' kill-word      # Ctrl+Delete — удалить слово справа
 
-# --- Prompt: starship «Night Drive» (тема: ~/.config/starship.toml) ---
+# --- Prompt: starship «Glyph» (тема: ~/.config/starship.toml) ---
 command -v starship >/dev/null && eval "$(starship init zsh)"
 
 # --- Aliases ---
@@ -81,7 +81,7 @@ command_not_found_handler() {
 if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
   source /usr/share/fzf/key-bindings.zsh
   source /usr/share/fzf/completion.zsh
-  # палитра в тон starship «Night Drive»
+  # палитра в тон starship «Glyph»
   export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=sharp --info=inline --color=fg:#dce3f2,bg+:#2b3245,hl:#7dcfff,hl+:#7dcfff,info:#5b6785,prompt:#c397f5,pointer:#ff6b7f,marker:#7fe08c,spinner:#7fe08c,header:#5b6785,border:#3b4261'
   export FZF_CTRL_T_OPTS='--preview "bat -n --color=always --line-range :200 {} 2>/dev/null || eza -a --icons --color=always {}"'
   export FZF_ALT_C_OPTS='--preview "eza -a --icons --color=always --group-directories-first {}"'

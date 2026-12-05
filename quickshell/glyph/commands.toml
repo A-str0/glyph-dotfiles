@@ -1,0 +1,71 @@
+# commands.toml — настройка команд лаунчера glyph.
+#
+# Файл читается на старте шелла и перечитывается при сохранении (hot-reload).
+# Нет файла — работают только встроенные команды. Ошибка в файле — статус-
+# строка в лаунчере, прежняя конфигурация остаётся.
+#
+# Скопируйте в ~/.config/quickshell/glyph/commands.toml и правьте.
+#
+# Встроенные глаголы (их можно переопределять/выключать):
+#   vol, bright, wp, wifi, bt, shot, lock, exit, notifclear
+#
+# Поля команды:
+#   icon      — имя иконки из logic/icons.js (terminal, volume_up, ...)
+#   hint      — описание в списке
+#   keywords  — синонимы для поиска
+#   args      — true: живые варианты (wp/wifi/bt — свои), false: без хвоста,
+#               список строк — свои варианты при пустом хвосте
+#   params    — true: разрешён свободный хвост («music next»), он подставляется
+#               в {{arg}}/{{args}}; false: хвост не принимается
+#   exec      — shell-строка (sh -c). У встроенной команды перекрывает
+#               нативную реализацию
+#   keep_open — true: лаунчер остаётся открытым (статус не закрывает его)
+#   status    — строка статуса при keep_open
+#   disable   — true: выключить команду
+#
+# Плейсхолдеры exec (подставляются СЫРЫМ текстом, кавычки — на вашей совести):
+#   {{arg}}   выбранный вариант / свободный хвост   («vol 40» → 40)
+#   {{args}}  весь хвост
+#   {{query}} сырой ввод лаунчера целиком
+#   {{1}}..{{9}} — слова хвоста
+
+[commands.music]
+name = "Музыка"
+icon = "terminal"
+hint = "playerctl: play/pause/next/prev"
+keywords = ["музыка", "плеер"]
+args = ["play-pause", "next", "prev"]
+params = true
+# playerctl: `pls pacman -S playerctl`
+exec = "playerctl {{arg}}"
+
+# Новая команда: при пустом хвосте покажет строку-действие, при вводе
+# «weather Москва» выполнит с {{arg}}.
+[commands.weather]
+name = "Погода"
+icon = "terminal"
+hint = "curl wttr.in"
+params = true
+exec = "setsid -f kitty -e curl 'wttr.in/{{arg}}?lang=ru' ; true"
+
+# Переопределение встроенной: свой список пресетов и подсказка.
+[commands.bright]
+args = ["20", "40", "60", "80", "100"]
+hint = "яркость экрана (свои пресеты)"
+
+# Переопределение встроенной собственной реализацией (exec перекрывает натив).
+# [commands.lock]
+# exec = "swaylock -f -c 000000"
+
+# Полное выключение встроенной.
+# [commands.notifclear]
+# disable = true
+
+# --- Алиасы ---
+# Значение совпало с глаголом → глагольный алиас («v 40» = «vol 40»).
+# Значение не совпало → запуск команды («ff» = chromium).
+[aliases]
+v = "vol"
+b = "bright"
+w = "wifi"
+ff = "chromium"

@@ -154,10 +154,10 @@ binds {
 
     // Громкость (работает и на локскрине); Q6: после смены — ipc-надж hud
     // (немедленный refresh шкалы + OSD-пилюля)
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 0.1+; qs -c nightdrive ipc call hud nudge volume"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 0.1-; qs -c nightdrive ipc call hud nudge volume"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; qs -c nightdrive ipc call hud nudge mute"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; qs -c nightdrive ipc call hud nudge mic"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 0.1+; qs -c glyph ipc call hud nudge volume"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 0.1-; qs -c glyph ipc call hud nudge volume"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; qs -c glyph ipc call hud nudge mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; qs -c glyph ipc call hud nudge mic"; }
 
     // Медиа и яркость (нужны playerctl и brightnessctl: pls pacman -S playerctl brightnessctl)
     XF86AudioPlay  { spawn-sh "playerctl play-pause"; }
@@ -166,6 +166,6 @@ binds {
     XF86AudioPrev  { spawn-sh "playerctl previous"; }
     XF86AudioNext  { spawn-sh "playerctl next"; }
     // Яркость; Q6: после смены — ipc-надж hud (немедленный refresh + OSD)
-    XF86MonBrightnessUp   { spawn-sh "brightnessctl set +10%; qs -c nightdrive ipc call hud nudge brightness"; }
-    XF86MonBrightnessDown { spawn-sh "brightnessctl set 10%-; qs -c nightdrive ipc call hud nudge brightness"; }
+    XF86MonBrightnessUp   { spawn-sh "brightnessctl set +10%; qs -c glyph ipc call hud nudge brightness"; }
+    XF86MonBrightnessDown { spawn-sh "brightnessctl set 10%-; qs -c glyph ipc call hud nudge brightness"; }
 }

@@ -1,16 +1,16 @@
-# ~/.config/starship.toml — «NIGHT DRIVE»
+# ~/.config/starship.toml — «GLYPH»
 # Концепт: скруглённые неоновые «пилюли»-сегменты на тёмном фоне.
 # Каждый модуль — самодостаточная пилюля: пустой модуль исчезает целиком.
 # Строка 1: каталог → git → языки → время команды → часы. Строка 2: ❯
 #
 # ─────────────────────────────────────────────────────────────
 #  ТЕМА ЖИВЁТ ТОЛЬКО В ПАЛИТРЕ: поменяй 8 цветов в
-#  [palettes.night-drive] — и перекрасится весь промпт.
+#  [palettes.glyph] — и перекрасится весь промпт.
 #  (Важно: add_newline/format/palette обязаны стоять выше таблиц.)
 # ─────────────────────────────────────────────────────────────
 
 add_newline = false
-palette = "night-drive"
+palette = "glyph"
 
 format = """$directory\
 $git_branch\
@@ -24,8 +24,8 @@ $time\
 $line_break\
 $status$character"""
 
-[palettes.night-drive]
-# ░ ПАЛИТРА «NIGHT DRIVE» — СГЕНЕРИРОВАНА matugen (wallpaper set) ░
+[palettes.glyph]
+# ░ ПАЛИТРА «GLYPH» — СГЕНЕРИРОВАНА matugen (wallpaper set) ░
 ink    = "{{colors.surface.default.hex}}"   # фон пилюль (тёмный асфальт)
 paper  = "{{colors.on_surface.default.hex}}"   # основной текст в пилюлях
 neon   = "{{colors.primary.default.hex}}"   # акцент №1: каталог, голова поезда
