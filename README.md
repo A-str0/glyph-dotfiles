@@ -1,4 +1,4 @@
-# Night Drive dotfiles
+# Glyph dotfiles
 
 Тёмная тема и оболочка для Linux: рамка-«островок» на QuickShell, композитор
 niri, живая палитра из обоев (matugen), zsh + starship, kitty.
@@ -55,6 +55,6 @@ git clone <repo> ~/dotfiles && cd ~/dotfiles
 
 ## Название
 
-«Night Drive» — рабочее имя темы/шелла; переименование обсуждается.
+«Glyph» — имя репозитория; тема и шелл внутри по-прежнему называются Night Drive (переименование внутренней темы не входило в задачу).
 Внутреннее имя конфига QuickShell (`qs -c nightdrive`) менять нельзя без правки
 автозапуска и хоткеев в niri.
