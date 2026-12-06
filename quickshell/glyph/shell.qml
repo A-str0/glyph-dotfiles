@@ -7,6 +7,7 @@ import QtQuick
 import "bar" 1.0
 import "launcher" 1.0
 import "logic/mru.js" as MruLogic
+import "logic/screen-state.js" as ScreenState
 import "services" 1.0
 
 ShellRoot {
@@ -24,6 +25,9 @@ ShellRoot {
     // Геометрия островков хранится отдельно по экрану: активный launcher может
     // схлопнуть только свой островок, пока другие остаются раскрытыми.
     property var islandGeometryByScreen: ({})
+    // The launcher subtracts the frame's actual battery hover target from its
+    // input mask, so this stays correct across PowerGlyph layout variants.
+    property var batteryHitGeometryByScreen: ({})
 
     function setIslandGeometry(screenName, width, height) {
         const geometries = Object.assign({}, root.islandGeometryByScreen);
@@ -33,6 +37,39 @@ ShellRoot {
 
     function islandGeometryForScreen(screenName) {
         return root.islandGeometryByScreen[screenName] || ({ width: 0, height: 0 });
+    }
+
+    function setBatteryHitGeometry(screenName, geometry) {
+        const geometries = Object.assign({}, root.batteryHitGeometryByScreen);
+        geometries[screenName] = {
+            x: geometry.x,
+            y: geometry.y,
+            width: geometry.width,
+            height: geometry.height,
+        };
+        root.batteryHitGeometryByScreen = geometries;
+    }
+
+    function batteryHitGeometryForScreen(screenName) {
+        return root.batteryHitGeometryByScreen[screenName]
+            || ({ x: 0, y: 0, width: 0, height: 0 });
+    }
+
+    function reconcileScreenState() {
+        const screenNames = [];
+        for (let index = 0; index < Quickshell.screens.length; index++)
+            screenNames.push(Quickshell.screens[index].name);
+        const reconciled = ScreenState.reconcileScreens(screenNames,
+            root.launcherScreenName, root.islandGeometryByScreen,
+            root.batteryHitGeometryByScreen);
+        const selectionChanged = reconciled.launcherScreenName !== root.launcherScreenName;
+        root.islandGeometryByScreen = reconciled.islandGeometryByScreen;
+        root.batteryHitGeometryByScreen = reconciled.batteryHitGeometryByScreen;
+        if (!selectionChanged) return;
+
+        root.launcherScreenName = reconciled.launcherScreenName;
+        if (root.launcherOpen && root.launcherScreenName !== "")
+            root.launcherFocusRequested(root.launcherScreenName);
     }
 
     // Слайд OSD из угла островка (task 19.1 D): геометрия островка,
@@ -45,6 +82,12 @@ ShellRoot {
 
     // Mod+D and shell IPC requests open the launcher on every screen.
     signal launcherRequested(string prefill)
+    signal launcherFocusRequested(string screenName)
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() { root.reconcileScreenState(); }
+    }
 
     // MRU лаунчера (D5): { id: { n, t } } — id приложения или строки реестра.
     // Файл XDG_STATE_HOME/glyph/launcher-mru.json
@@ -151,10 +194,13 @@ ShellRoot {
                 root.islandHeight = islandHeight;
                 root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
             }
+            onBatteryHitGeometryChanged:
+                root.setBatteryHitGeometry(modelData.name, batteryHitGeometry);
             Component.onCompleted: {
                 root.islandWidth = islandWidth;
                 root.islandHeight = islandHeight;
                 root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+                root.setBatteryHitGeometry(modelData.name, batteryHitGeometry);
             }
         }
     }
@@ -182,6 +228,7 @@ ShellRoot {
             opened: root.launcherOpen
             islandWidth: root.islandGeometryForScreen(modelData.name).width
             islandHeight: root.islandGeometryForScreen(modelData.name).height
+            batteryHitGeometry: root.batteryHitGeometryForScreen(modelData.name)
             displaySelectionResolved: root.launcherScreenName !== ""
             displaysLauncher: root.launcherScreenName === modelData.name
             onOpenRequested: root.launcherOpen = true
@@ -197,6 +244,11 @@ ShellRoot {
             Connections {
                 target: root
                 function onLauncherRequested(prefill) { launcherInstance.open(prefill); }
+                function onLauncherFocusRequested(screenName) {
+                    if (launcherInstance.opened && launcherInstance.screen
+                        && launcherInstance.screen.name === screenName)
+                        launcherInstance.focusLauncherInput();
+                }
             }
         }
     }

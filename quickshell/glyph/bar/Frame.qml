@@ -101,6 +101,15 @@ PanelWindow {
     // стартовая точка поповеров; shell.qml прокидывает её в Osd-делегаты.
     readonly property real islandHeight: island.height
 
+    // The launcher uses the same live hit rectangle as the frame input mask,
+    // independent of the battery track's visual layout.
+    readonly property var batteryHitGeometry: ({
+        x: powerGlyph.x + powerGlyph.hitItem.x,
+        y: powerGlyph.y + powerGlyph.hitItem.y,
+        width: powerGlyph.hitItem.width,
+        height: powerGlyph.hitItem.height,
+    })
+
     // Радиус вогнутых fillets стыка ленты и боков островка. Спека Q7 хотела
     // r=28 (стенд предполагал высоту пилюли ~34px); в коде фактически 25px
     // (frameWidth 7 + 18) при радиусе углов пилюли 12 — вертикальный борт

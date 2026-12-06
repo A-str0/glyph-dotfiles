@@ -12,6 +12,7 @@ PanelWindow {
     property bool opened: false
     property real islandWidth: 0
     property real islandHeight: 0
+    property var batteryHitGeometry: ({ x: 0, y: 0, width: 0, height: 0 })
     property bool displaySelectionResolved: false
     property bool displaysLauncher: false
     readonly property bool shouldDisplay: !displaySelectionResolved || displaysLauncher
@@ -48,6 +49,15 @@ PanelWindow {
     WlrLayershell.namespace: "glyph-launcher"
 
     color: "transparent"
+    // Leave the frame's battery hover target out of the overlay's input region;
+    // all remaining backdrop pixels still dismiss the launcher on click.
+    mask: Region {
+        item: backdrop
+        Region {
+            item: batteryPassThrough
+            intersection: Intersection.Subtract
+        }
+    }
     contentItem.opacity: launcher.opened && launcher.shouldDisplay ? 1 : 0
     Behavior on contentItem.opacity {
         NumberAnimation { duration: Theme.animMs }
@@ -76,6 +86,12 @@ PanelWindow {
         setQuery(prefill);
         openRequested();
         searchInput.forceActiveFocus();
+    }
+
+    function focusLauncherInput() {
+        if (!launcher.opened) return;
+        if (launcher.pendingWifiSsid !== "") passwordInput.forceActiveFocus();
+        else searchInput.forceActiveFocus();
     }
 
     function setQuery(query: string) {
@@ -189,6 +205,8 @@ PanelWindow {
     }
 
     Rectangle {
+        id: backdrop
+
         anchors.fill: parent
         color: Theme.ink
         opacity: 0.6
@@ -197,6 +215,15 @@ PanelWindow {
             anchors.fill: parent
             onClicked: launcher.closeRequested()
         }
+    }
+
+    Item {
+        id: batteryPassThrough
+
+        x: launcher.batteryHitGeometry.x
+        y: launcher.batteryHitGeometry.y
+        width: launcher.batteryHitGeometry.width
+        height: launcher.batteryHitGeometry.height
     }
 
     Item {
