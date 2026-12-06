@@ -15,14 +15,22 @@ Rectangle {
     readonly property string appIconSource: row.kind !== "app" || row.icon === "" ? ""
         : row.icon.startsWith("/") ? "file://" + row.icon : Quickshell.iconPath(row.icon, true)
 
-    color: selected ? Qt.alpha(Theme.neon, 0.10)
+    color: selected ? Qt.alpha(Theme.paper, 0.08)
         : rowHover.hovered ? Qt.alpha(Theme.paper, 0.04) : "transparent"
     radius: 6
-    border.width: selected ? 1 : 0
-    border.color: Theme.neon
 
     HoverHandler { id: rowHover }
     TapHandler { onTapped: result.activated() }
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 2
+        height: 16
+        radius: 1
+        visible: result.selected
+        color: Theme.steel
+    }
 
     Item {
         id: leadingIcon
@@ -57,7 +65,7 @@ Rectangle {
             visible: result.row.kind === "app" ? appIcon.status !== Image.Ready
                 : result.row.thumb === ""
             name: !visible ? "" : result.row.kind === "app" ? "monitor" : result.row.icon
-            color: result.selected ? Theme.neon : Theme.paper
+            color: Theme.paper
         }
     }
 
@@ -84,7 +92,7 @@ Rectangle {
         visible: text !== ""
         text: result.row.hint
         horizontalAlignment: Text.AlignRight
-        color: result.selected ? Theme.neon : Theme.steel
+        color: Theme.steel
         font.family: Theme.displayFont
         font.pixelSize: 12
         elide: Text.ElideLeft

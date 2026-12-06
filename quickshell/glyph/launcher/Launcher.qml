@@ -30,8 +30,10 @@ PanelWindow {
     signal closeRequested()
 
     readonly property int boxPadding: 12
-    readonly property int rowHeight: 40
-    readonly property int maxBoxHeight: Math.round(height * 0.6)
+    readonly property int panelWidth: 314
+    readonly property int rowHeight: 30
+    readonly property int maxVisibleRows: 6
+    readonly property int maxBoxHeight: Math.max(1, Math.min(Math.round(height * 0.6), height))
 
     anchors {
         top: true
@@ -206,8 +208,7 @@ PanelWindow {
         id: backdrop
 
         anchors.fill: parent
-        color: Theme.ink
-        opacity: 0.6
+        color: "transparent"
 
         MouseArea {
             anchors.fill: parent
@@ -229,22 +230,27 @@ PanelWindow {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: 0
-        width: Math.max(searchHeader.width, body.width)
-        height: searchHeader.height + body.height - 1
+        width: Math.max(1, Math.min(launcher.panelWidth,
+            launcher.width - 2 * launcher.boxPadding))
+        height: searchHeader.height + body.height
         clip: true
 
         Rectangle {
-            id: searchHeader
+            id: surface
 
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 0
-            width: Math.max(1, Math.min(launcher.islandWidth > 0
-                ? launcher.islandWidth : 320, launcher.width - 2 * launcher.boxPadding))
-            height: Math.max(1, launcher.islandHeight)
+            anchors.fill: parent
             color: Theme.ink
             radius: Theme.radius
-            border.width: 1
-            border.color: Theme.neon
+        }
+
+        Item {
+            id: searchHeader
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: 0
+            height: Math.max(1, launcher.islandHeight > 0
+                ? launcher.islandHeight : Theme.frameWidth + 18)
 
             MouseArea {
                 anchors.fill: parent
@@ -256,7 +262,7 @@ PanelWindow {
 
                 anchors.fill: parent
                 anchors.leftMargin: launcher.boxPadding
-                anchors.rightMargin: launcher.boxPadding
+                anchors.rightMargin: launcher.boxPadding + 32
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.paper
                 font.pixelSize: 16
@@ -268,7 +274,7 @@ PanelWindow {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
                     visible: searchInput.text === ""
-                    text: "> Приложения…  / — список команд"
+                    text: "> Поиск..."
                     color: Theme.steel
                     font: searchInput.font
                 }
@@ -286,26 +292,32 @@ PanelWindow {
                 Keys.onDownPressed: launcher.stepSelection(1)
                 Keys.onTabPressed: launcher.completeSelected()
             }
+
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: launcher.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: "ESC"
+                color: Theme.steel
+                font.family: Theme.displayFont
+                font.pixelSize: 11
+            }
         }
 
-        Rectangle {
+        Item {
             id: body
 
             property real contentHeight: 2 * launcher.boxPadding + statusLine.height
                 + separator.height + interactionHint.height + passwordRow.height
-                + previewPanel.height + results.height
+                + previewPanel.height + results.height + footerSeparator.height + footerHints.height
             anchors.top: searchHeader.bottom
-            anchors.topMargin: -1
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(1, Math.min(600, launcher.width - 2 * launcher.boxPadding))
-            height: launcher.opened ? contentHeight : 0
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: launcher.opened
+                ? Math.min(contentHeight, Math.max(0, launcher.maxBoxHeight - searchHeader.height)) : 0
             Behavior on height {
                 NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutQuad }
             }
-            color: Theme.ink
-            radius: Theme.radius
-            border.width: 1
-            border.color: Theme.neon
             clip: true
 
             MouseArea {
@@ -454,7 +466,11 @@ PanelWindow {
             anchors.right: passwordRow.right
             // 16:10 — пропорции экрана: crop предпросмотра == реальный вид обоев
             readonly property int previewHeight: Math.round(width * 10 / 16)
-            height: showWall ? previewHeight : 0
+            readonly property real availablePreviewHeight: Math.max(0,
+                launcher.maxBoxHeight - searchHeader.height - 2 * launcher.boxPadding
+                - statusLine.height - separator.height - interactionHint.height
+                - passwordRow.height - footerSeparator.height - footerHints.height - launcher.rowHeight)
+            height: showWall ? Math.min(previewHeight, availablePreviewHeight) : 0
             visible: height > 0
             clip: true
             radius: Theme.radius
@@ -505,10 +521,12 @@ PanelWindow {
             anchors.top: previewPanel.bottom
             anchors.left: previewPanel.left
             anchors.right: previewPanel.right
-            height: Math.min(count * launcher.rowHeight, Math.max(launcher.rowHeight,
+            height: Math.max(0, Math.min(count * launcher.rowHeight,
+                launcher.maxVisibleRows * launcher.rowHeight,
                 launcher.maxBoxHeight - searchHeader.height - 2 * launcher.boxPadding
-                - statusLine.height - separator.height - interactionHint.height
-                - passwordRow.height - previewPanel.height))
+                    - statusLine.height - separator.height - interactionHint.height
+                    - passwordRow.height - previewPanel.height - footerSeparator.height
+                    - footerHints.height))
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             // Keep rows during fade-out, then release delegates and their images.
@@ -528,6 +546,45 @@ PanelWindow {
                     launcher.explicitPick = true; // клик — явный выбор (ревью п.1)
                     launcher.activateRow(row);
                 }
+            }
+        }
+
+        Rectangle {
+            id: footerSeparator
+
+            anchors.top: results.bottom
+            anchors.left: results.left
+            anchors.right: results.right
+            height: results.count > 0 ? 1 : 0
+            visible: height > 0
+            color: Theme.hairline
+        }
+
+        Item {
+            id: footerHints
+
+            anchors.top: footerSeparator.bottom
+            anchors.left: footerSeparator.left
+            anchors.right: footerSeparator.right
+            height: results.count > 0 ? 24 : 0
+            visible: height > 0
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: "↑↓ выбор"
+                color: Theme.steel
+                font.family: Theme.displayFont
+                font.pixelSize: 11
+            }
+
+            Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: "↵ открыть"
+                color: Theme.steel
+                font.family: Theme.displayFont
+                font.pixelSize: 11
             }
         }
     }
