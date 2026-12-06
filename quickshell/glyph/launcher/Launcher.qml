@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Shapes
 
 import "../logic/launcher.js" as LauncherLogic
 import "../services" 1.0
@@ -233,14 +234,30 @@ PanelWindow {
         width: Math.max(1, Math.min(launcher.panelWidth,
             launcher.width - 2 * launcher.boxPadding))
         height: searchHeader.height + body.height
-        clip: true
-
-        Rectangle {
+        // Match the frame's concave top shoulders; only the results body clips.
+        Shape {
             id: surface
 
             anchors.fill: parent
-            color: Theme.ink
-            radius: Theme.radius
+            readonly property real shoulder: Math.min(Theme.radius, height - rail)
+            readonly property real corner: Math.min(Theme.radius, width / 2, (height - rail) / 2)
+            readonly property real rail: Math.min(height, Theme.frameWidth - 1)
+
+            ShapePath {
+                fillColor: Theme.ink
+                strokeColor: "transparent"
+                startX: -surface.shoulder; startY: surface.rail
+                PathLine { x: 0; y: 0 }
+                PathLine { x: surface.width; y: 0 }
+                PathLine { x: surface.width + surface.shoulder; y: surface.rail }
+                PathQuad { x: surface.width; y: surface.rail + surface.shoulder; controlX: surface.width; controlY: surface.rail }
+                PathLine { x: surface.width; y: surface.height - surface.corner }
+                PathQuad { x: surface.width - surface.corner; y: surface.height; controlX: surface.width; controlY: surface.height }
+                PathLine { x: surface.corner; y: surface.height }
+                PathQuad { x: 0; y: surface.height - surface.corner; controlX: 0; controlY: surface.height }
+                PathLine { x: 0; y: surface.rail + surface.shoulder }
+                PathQuad { x: -surface.shoulder; y: surface.rail; controlX: 0; controlY: surface.rail }
+            }
         }
 
         Item {

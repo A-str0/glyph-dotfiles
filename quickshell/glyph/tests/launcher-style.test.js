@@ -8,15 +8,16 @@ const source = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8")
 test("launcher uses one undimmed rail-attached surface with a six-row viewport", () => {
   const launcher = source("launcher/Launcher.qml");
   const backdrop = launcher.match(/Rectangle\s*\{\s*id: backdrop[\s\S]*?\n    \}/)?.[0];
-  const surface = launcher.match(/Rectangle\s*\{\s*id: surface[\s\S]*?\n        \}/)?.[0];
+  const surface = launcher.match(/Shape\s*\{\s*id: surface[\s\S]*?\n        \}/)?.[0];
 
   assert.ok(backdrop, "backdrop input target remains present");
   assert.match(backdrop, /color:\s*"transparent"/);
   assert.doesNotMatch(backdrop, /opacity:\s*0\.6/);
   assert.ok(surface, "panel surface remains present");
   assert.match(surface, /anchors\.fill:\s*parent/);
-  assert.match(surface, /color:\s*Theme\.ink/);
-  assert.match(surface, /radius:\s*Theme\.radius/);
+  assert.match(surface, /fillColor:\s*Theme\.ink/);
+  assert.match(surface, /PathQuad \{ x: surface\.width; y: surface\.rail \+ surface\.shoulder/);
+  assert.match(surface, /PathQuad \{ x: -surface\.shoulder; y: surface\.rail/);
   assert.match(launcher, /readonly property int panelWidth: 314/);
   assert.match(launcher, /readonly property int rowHeight: 30/);
   assert.match(launcher, /readonly property int maxVisibleRows: 6/);
