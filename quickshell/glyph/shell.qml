@@ -19,8 +19,8 @@ ShellRoot {
     property bool launcherOpen: false
     // Виньетка обоев (wallpaper-dim дергает ipc vignette on|off).
     property bool wallpaperVignette: false
-    // Имя экрана Launcher, который реально получил клавиатурный фокус.
-    // Это имя выбирает островок, чьё содержимое заменяет строка поиска.
+    // Output selected from Niri's focused workspace before opening; this picks
+    // the island whose contents are replaced by the launcher.
     property string launcherScreenName: ""
     // Геометрия островков хранится отдельно по экрану: активный launcher может
     // схлопнуть только свой островок, пока другие остаются раскрытыми.
@@ -80,7 +80,17 @@ ShellRoot {
     property real islandWidth: 0
     property real islandHeight: 0
 
-    // Mod+D and shell IPC requests open the launcher on every screen.
+    // Resolve the compositor-focused output before opening any launcher surface.
+    // If Niri state is unavailable, screen-state chooses the stable name-sorted fallback.
+    function openLauncher(prefill) {
+        const screenNames = [];
+        for (let index = 0; index < Quickshell.screens.length; index++)
+            screenNames.push(Quickshell.screens[index].name);
+        root.launcherScreenName = ScreenState.selectLauncherScreen(
+            screenNames, Niri.focusedOutputName);
+        root.launcherRequested(prefill);
+    }
+
     signal launcherRequested(string prefill)
     signal launcherFocusRequested(string screenName)
 
@@ -121,10 +131,10 @@ ShellRoot {
         target: "launcher"
         function toggle(): void {
             if (root.launcherOpen) root.launcherOpen = false;
-            else root.launcherRequested("");
+            else root.openLauncher("");
         }
         function open(msg: string): void {
-            root.launcherRequested(msg);
+            root.openLauncher(msg);
         }
     }
 
@@ -233,9 +243,6 @@ ShellRoot {
             displaysLauncher: root.launcherScreenName === modelData.name
             onOpenRequested: root.launcherOpen = true
             onCloseRequested: root.launcherOpen = false
-            onHasLauncherFocusChanged: {
-                if (hasLauncherFocus && screen) root.launcherScreenName = screen.name;
-            }
             onPresentingChanged: {
                 if (!presenting && screen && root.launcherScreenName === screen.name)
                     root.launcherScreenName = "";
@@ -243,7 +250,9 @@ ShellRoot {
 
             Connections {
                 target: root
-                function onLauncherRequested(prefill) { launcherInstance.open(prefill); }
+                function onLauncherRequested(prefill) {
+                    if (launcherInstance.displaysLauncher) launcherInstance.open(prefill);
+                }
                 function onLauncherFocusRequested(screenName) {
                     if (launcherInstance.opened && launcherInstance.screen
                         && launcherInstance.screen.name === screenName)

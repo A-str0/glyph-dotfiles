@@ -16,6 +16,7 @@ Item {
     property var workspaces: []
     property var windows: []
     property var outputs: ({})
+    readonly property string focusedOutputName: NiriLogic.focusedOutputName(workspaces)
 
     // --- Публичный интерфейс ---
 

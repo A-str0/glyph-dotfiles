@@ -16,9 +16,6 @@ PanelWindow {
     property bool displaySelectionResolved: false
     property bool displaysLauncher: false
     readonly property bool shouldDisplay: !displaySelectionResolved || displaysLauncher
-    // Keyboard focus identifies the Launcher instance visible to the user.
-    readonly property bool hasLauncherFocus: opened
-        && (searchInput.activeFocus || passwordInput.activeFocus)
     // Keep the island replaced until the Launcher fade-out is complete.
     readonly property bool presenting: opened || contentItem.opacity > 0
     // Явный выбор юзера (↓/клик) с момента последней смены запроса.
@@ -69,7 +66,7 @@ PanelWindow {
     onOpenedChanged: {
         if (opened) {
             if (searchInput.text !== RegistryHost.lastQuery) searchInput.text = RegistryHost.lastQuery;
-            searchInput.forceActiveFocus();
+            if (launcher.displaysLauncher) searchInput.forceActiveFocus();
         } else {
             // Закрытие лаунчера гасит незавершённый ввод пароля.
             launcher.pendingWifiSsid = "";
@@ -81,6 +78,7 @@ PanelWindow {
     }
 
     function open(prefill: string) {
+        if (!launcher.displaysLauncher) return;
         statusLine.text = "";
         statusTimer.stop();
         setQuery(prefill);
