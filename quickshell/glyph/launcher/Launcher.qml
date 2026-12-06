@@ -10,6 +10,16 @@ PanelWindow {
     id: launcher
 
     property bool opened: false
+    property real islandWidth: 0
+    property real islandHeight: 0
+    property bool displaySelectionResolved: false
+    property bool displaysLauncher: false
+    readonly property bool shouldDisplay: !displaySelectionResolved || displaysLauncher
+    // Keyboard focus identifies the Launcher instance visible to the user.
+    readonly property bool hasLauncherFocus: opened
+        && (searchInput.activeFocus || passwordInput.activeFocus)
+    // Keep the island replaced until the Launcher fade-out is complete.
+    readonly property bool presenting: opened || contentItem.opacity > 0
     // Явный выбор юзера (↓/клик) с момента последней смены запроса.
     // Авто-выделение первой строки (resetSelection) — НЕ выбор: без флага
     // Enter на arg-строках не выполняет (финальное ревью п.1).
@@ -38,11 +48,13 @@ PanelWindow {
     WlrLayershell.namespace: "glyph-launcher"
 
     color: "transparent"
-    contentItem.opacity: launcher.opened ? 1 : 0
+    contentItem.opacity: launcher.opened && launcher.shouldDisplay ? 1 : 0
     Behavior on contentItem.opacity {
         NumberAnimation { duration: Theme.animMs }
     }
-    visible: contentItem.opacity > 0
+    // Keep every surface mapped until focus selects one; then only the focused
+    // screen remains visible. The outgoing selected surface stays for its fade.
+    visible: (launcher.opened && launcher.shouldDisplay) || contentItem.opacity > 0
 
     onOpenedChanged: {
         if (opened) {
@@ -187,78 +199,105 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    Item {
         id: box
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 82
-        width: Math.min(600, parent.width - 2 * launcher.boxPadding)
-        height: 2 * launcher.boxPadding + searchInput.height + statusLine.height
-            + separator.height + interactionHint.height + passwordRow.height + previewPanel.height + results.height
-        color: Theme.ink
-        radius: Theme.radius
-        border.width: 1
-        border.color: Theme.neon
+        y: 0
+        width: Math.max(searchHeader.width, body.width)
+        height: searchHeader.height + body.height - 1
+        clip: true
 
-        scale: launcher.opened ? 1 : 0.96
-        Behavior on scale {
-            SpringAnimation {
-                spring: 4
-                damping: 0.95
-                mass: 1.1
-                epsilon: 0.01
-            }
-        }
+        Rectangle {
+            id: searchHeader
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: searchInput.forceActiveFocus()
-        }
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 0
+            width: Math.max(1, Math.min(launcher.islandWidth > 0
+                ? launcher.islandWidth : 320, launcher.width - 2 * launcher.boxPadding))
+            height: Math.max(1, launcher.islandHeight)
+            color: Theme.ink
+            radius: Theme.radius
+            border.width: 1
+            border.color: Theme.neon
 
-        TextInput {
-            id: searchInput
-
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: launcher.boxPadding
-            height: 44
-            verticalAlignment: TextInput.AlignVCenter
-            color: Theme.paper
-            font.pixelSize: 16
-            font.family: Theme.displayFont
-            clip: true
-            cursorVisible: false
-
-            Text {
+            MouseArea {
                 anchors.fill: parent
-                verticalAlignment: Text.AlignVCenter
-                visible: searchInput.text === ""
-                text: "> Приложения…  / — список команд"
-                color: Theme.steel
-                font: searchInput.font
+                onClicked: searchInput.forceActiveFocus()
             }
 
-            onTextChanged: {
-                if (text !== RegistryHost.lastQuery) RegistryHost.refresh(text);
-                launcher.resetSelection();
-            }
+            TextInput {
+                id: searchInput
 
-            Keys.priority: Keys.BeforeItem
-            Keys.onEscapePressed: launcher.closeRequested()
-            Keys.onReturnPressed: launcher.activateRow(launcher.selectedRow())
-            Keys.onEnterPressed: launcher.activateRow(launcher.selectedRow())
-            Keys.onUpPressed: launcher.stepSelection(-1)
-            Keys.onDownPressed: launcher.stepSelection(1)
-            Keys.onTabPressed: launcher.completeSelected()
+                anchors.fill: parent
+                anchors.leftMargin: launcher.boxPadding
+                anchors.rightMargin: launcher.boxPadding
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.paper
+                font.pixelSize: 16
+                font.family: Theme.displayFont
+                clip: true
+                cursorVisible: false
+
+                Text {
+                    anchors.fill: parent
+                    verticalAlignment: Text.AlignVCenter
+                    visible: searchInput.text === ""
+                    text: "> Приложения…  / — список команд"
+                    color: Theme.steel
+                    font: searchInput.font
+                }
+
+                onTextChanged: {
+                    if (text !== RegistryHost.lastQuery) RegistryHost.refresh(text);
+                    launcher.resetSelection();
+                }
+
+                Keys.priority: Keys.BeforeItem
+                Keys.onEscapePressed: launcher.closeRequested()
+                Keys.onReturnPressed: launcher.activateRow(launcher.selectedRow())
+                Keys.onEnterPressed: launcher.activateRow(launcher.selectedRow())
+                Keys.onUpPressed: launcher.stepSelection(-1)
+                Keys.onDownPressed: launcher.stepSelection(1)
+                Keys.onTabPressed: launcher.completeSelected()
+            }
+        }
+
+        Rectangle {
+            id: body
+
+            property real contentHeight: 2 * launcher.boxPadding + statusLine.height
+                + separator.height + interactionHint.height + passwordRow.height
+                + previewPanel.height + results.height
+            anchors.top: searchHeader.bottom
+            anchors.topMargin: -1
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.max(1, Math.min(600, launcher.width - 2 * launcher.boxPadding))
+            height: launcher.opened ? contentHeight : 0
+            Behavior on height {
+                NumberAnimation { duration: Theme.animMs; easing.type: Easing.OutQuad }
+            }
+            color: Theme.ink
+            radius: Theme.radius
+            border.width: 1
+            border.color: Theme.neon
+            clip: true
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: searchInput.forceActiveFocus()
+            }
         }
 
         Text {
             id: statusLine
 
-            anchors.top: searchInput.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.top: body.top
+            anchors.topMargin: launcher.boxPadding
+            anchors.left: body.left
+            anchors.right: body.right
+            anchors.leftMargin: launcher.boxPadding
+            anchors.rightMargin: launcher.boxPadding
             height: text === "" ? 0 : 24
             visible: height > 0
             color: Theme.steel
@@ -272,8 +311,8 @@ PanelWindow {
             id: separator
 
             anchors.top: statusLine.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.left: statusLine.left
+            anchors.right: statusLine.right
             height: 1
             color: Theme.hairline
         }
@@ -282,8 +321,8 @@ PanelWindow {
             id: interactionHint
 
             anchors.top: separator.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.left: statusLine.left
+            anchors.right: statusLine.right
             readonly property var selectedResult: launcher.selectedRow()
             readonly property bool noResults: LauncherLogic.hasNoResults(searchInput.text, results.count)
             readonly property bool needsArgumentPick: selectedResult !== null
@@ -302,14 +341,14 @@ PanelWindow {
         }
 
         // T5: полоска пароля Wi-Fi ниже подсказки результата. Своя
-        // высота в расчёте box.height (выше); Enter — connect, Esc — отмена.
+        // высота в расчёте body.contentHeight (выше); Enter — connect, Esc — отмена.
         Rectangle {
             id: passwordRow
 
             readonly property bool active: launcher.pendingWifiSsid !== ""
             anchors.top: interactionHint.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.left: interactionHint.left
+            anchors.right: interactionHint.right
             height: active ? 8 + 16 + 26 + (launcher.passwordError === "" ? 0 : 16) : 0
             visible: height > 0
             color: "transparent"
@@ -386,8 +425,8 @@ PanelWindow {
                 && typeof selRow.thumb === "string" && selRow.thumb !== ""
 
             anchors.top: passwordRow.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.left: passwordRow.left
+            anchors.right: passwordRow.right
             // 16:10 — пропорции экрана: crop предпросмотра == реальный вид обоев
             readonly property int previewHeight: Math.round(width * 10 / 16)
             height: showWall ? previewHeight : 0
@@ -439,11 +478,12 @@ PanelWindow {
             id: results
 
             anchors.top: previewPanel.bottom
-            anchors.left: searchInput.left
-            anchors.right: searchInput.right
+            anchors.left: previewPanel.left
+            anchors.right: previewPanel.right
             height: Math.min(count * launcher.rowHeight, Math.max(launcher.rowHeight,
-                launcher.maxBoxHeight - 2 * launcher.boxPadding - searchInput.height
-                - statusLine.height - separator.height - interactionHint.height - previewPanel.height))
+                launcher.maxBoxHeight - searchHeader.height - 2 * launcher.boxPadding
+                - statusLine.height - separator.height - interactionHint.height
+                - passwordRow.height - previewPanel.height))
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             // Keep rows during fade-out, then release delegates and their images.

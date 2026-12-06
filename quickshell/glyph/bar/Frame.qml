@@ -56,6 +56,8 @@ PanelWindow {
     // слое рамки (Top) — включается вместе с wallpaper-dim (ipc vignette),
     // гаснет на пустом рабочем столе. Гаусс-спад smoothstep, сила 0.5.
     property bool vignetteDim: false
+    // Истина только для экрана, на котором Launcher получил клавиатурный фокус.
+    property bool launcherActive: false
 
     RadialGradient {
         anchors.fill: parent
@@ -443,6 +445,7 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
+        launcherActive: root.launcherActive
     }
 
     // Невидимая hit-зона, повторяющая геометрию островка — её читает mask выше.

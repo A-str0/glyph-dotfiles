@@ -18,6 +18,22 @@ ShellRoot {
     property bool launcherOpen: false
     // Виньетка обоев (wallpaper-dim дергает ipc vignette on|off).
     property bool wallpaperVignette: false
+    // Имя экрана Launcher, который реально получил клавиатурный фокус.
+    // Это имя выбирает островок, чьё содержимое заменяет строка поиска.
+    property string launcherScreenName: ""
+    // Геометрия островков хранится отдельно по экрану: активный launcher может
+    // схлопнуть только свой островок, пока другие остаются раскрытыми.
+    property var islandGeometryByScreen: ({})
+
+    function setIslandGeometry(screenName, width, height) {
+        const geometries = Object.assign({}, root.islandGeometryByScreen);
+        geometries[screenName] = { width: width, height: height };
+        root.islandGeometryByScreen = geometries;
+    }
+
+    function islandGeometryForScreen(screenName) {
+        return root.islandGeometryByScreen[screenName] || ({ width: 0, height: 0 });
+    }
 
     // Слайд OSD из угла островка (task 19.1 D): геометрия островка,
     // прокинутая из Frame-делегата в root (мульти-монитор не различаем —
@@ -123,14 +139,22 @@ ShellRoot {
             property var modelData
             screen: modelData
             vignetteDim: root.wallpaperVignette
+            launcherActive: root.launcherScreenName === modelData.name
             // Geometry → root: биндинги уже живые в Frame (island.width);
-            // Component.onCompleted для первичной инициализации (changed
-            // сработает и без него, но только при первом раскладе).
-            onIslandWidthChanged: root.islandWidth = islandWidth
-            onIslandHeightChanged: root.islandHeight = islandHeight
+            // global dimensions still serve the existing OSD, while the map
+            // preserves exact geometry for each screen's launcher.
+            onIslandWidthChanged: {
+                root.islandWidth = islandWidth;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+            }
+            onIslandHeightChanged: {
+                root.islandHeight = islandHeight;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+            }
             Component.onCompleted: {
                 root.islandWidth = islandWidth;
                 root.islandHeight = islandHeight;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
             }
         }
     }
@@ -156,8 +180,19 @@ ShellRoot {
             property var modelData
             screen: modelData
             opened: root.launcherOpen
+            islandWidth: root.islandGeometryForScreen(modelData.name).width
+            islandHeight: root.islandGeometryForScreen(modelData.name).height
+            displaySelectionResolved: root.launcherScreenName !== ""
+            displaysLauncher: root.launcherScreenName === modelData.name
             onOpenRequested: root.launcherOpen = true
             onCloseRequested: root.launcherOpen = false
+            onHasLauncherFocusChanged: {
+                if (hasLauncherFocus && screen) root.launcherScreenName = screen.name;
+            }
+            onPresentingChanged: {
+                if (!presenting && screen && root.launcherScreenName === screen.name)
+                    root.launcherScreenName = "";
+            }
 
             Connections {
                 target: root
