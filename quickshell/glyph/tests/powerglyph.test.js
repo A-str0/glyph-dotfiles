@@ -6,11 +6,13 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
 const source = readFileSync(path.join(__dirname, "../bar/PowerGlyph.qml"), "utf8");
+const frameSource = readFileSync(path.join(__dirname, "../bar/Frame.qml"), "utf8");
+const qmldir = readFileSync(path.join(__dirname, "../bar/qmldir"), "utf8");
 
 // Test fixture for the QML width binding; no host battery or production setting is changed.
-const nominalTrackWidth = 216;
-function trackWidth(width, centerGap) {
-  return Math.min(nominalTrackWidth, Math.max(0, width - Math.max(0, centerGap) - 24));
+const maxTrackWidth = 216;
+function trackWidth(width) {
+  return Math.max(0, Math.min(maxTrackWidth, width - 24));
 }
 
 function legacyGeometry(width, centerGap, charge) {
@@ -47,29 +49,40 @@ test("baseline: legacy geometry mirrored charge at 0%, 50% and 100%", () => {
 });
 
 test("PowerGlyph has one centered continuous track with left-to-right fill", () => {
-  assert.match(source, /readonly property real nominalTrackWidth: 216/);
-  assert.match(source, /readonly property real trackWidth: Math\.min\(nominalTrackWidth,\s*Math\.max\(0, width - Math\.max\(0, centerGap\) - 24\)\)/);
+  assert.match(source, /readonly property real trackWidth: Math\.max\(0, Math\.min\(216, width - 24\)\)/);
+  assert.doesNotMatch(source, /centerGap/);
   assert.match(source, /Rectangle \{\s*id: track[\s\S]*?anchors\.horizontalCenter: parent\.horizontalCenter[\s\S]*?width: root\.trackWidth/);
   assert.match(source, /Rectangle \{\s*id: fill\s*x: 0\s*width: track\.width \* root\.charge/);
   assert.match(source, /color: Qt\.rgba\(Theme\.steel\.r, Theme\.steel\.g, Theme\.steel\.b, 0\.5\)/);
   assert.doesNotMatch(source, /Repeater\s*\{\s*model:\s*10/);
 });
 
+test("Frame keeps the battery centered on the bottom lane and removes workspace dots", () => {
+  const powerGlyph = frameSource.match(/PowerGlyph\s*\{([\s\S]*?)\n    \}/)?.[1];
+  assert.ok(powerGlyph);
+  assert.match(powerGlyph, /anchors\.horizontalCenter: parent\.horizontalCenter/);
+  assert.match(powerGlyph, /anchors\.bottom: parent\.bottom/);
+  assert.doesNotMatch(powerGlyph, /centerGap/);
+  assert.doesNotMatch(frameSource, /WorkspaceDots\s*\{/);
+  assert.doesNotMatch(qmldir, /WorkspaceDots/);
+});
+
 test("charge fixture: 0%, 50% and 100% fill 0, half and all of the track", () => {
-  const width = trackWidth(1920, 42);
-  assert.equal(width, nominalTrackWidth);
+  const width = trackWidth(1920);
+  assert.equal(width, maxTrackWidth);
   for (const [charge, expected] of [[0, 0], [0.5, width / 2], [1, width]]) {
     assert.equal(width * charge, expected);
   }
   assert.match(source, /width: track\.width \* root\.charge/);
 });
 
-test("track width is capped to available space and never negative", () => {
-  assert.equal(trackWidth(1920, 42), 216);
-  assert.equal(trackWidth(200, 40), 136);
-  assert.equal(trackWidth(20, 40), 0);
-  assert.equal(trackWidth(20, -5), 0);
-  assert.ok([1920, 200, 20].every(width => trackWidth(width, 40) >= 0));
+test("track width respects its cap, narrow bounds and nonnegative floor", () => {
+  assert.equal(trackWidth(1920), 216);
+  assert.equal(trackWidth(240), 216);
+  assert.equal(trackWidth(200), 176);
+  assert.equal(trackWidth(24), 0);
+  assert.equal(trackWidth(20), 0);
+  assert.ok([1920, 240, 200, 24, 20].every(width => trackWidth(width) >= 0));
 });
 
 test("unavailable battery or hidden frame has no hover hit region", () => {

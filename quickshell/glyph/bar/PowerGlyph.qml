@@ -7,7 +7,6 @@ import "../theme" 1.0
 Item {
     id: root
     property bool frameHidden: false
-    property real centerGap: 20
     readonly property var battery: UPower.displayDevice
     readonly property bool available: battery !== null && battery.isPresent && battery.isLaptopBattery
     readonly property bool hovered: available && hit.containsMouse && !frameHidden
@@ -16,9 +15,7 @@ Item {
     readonly property real charge: available ? Math.max(0, Math.min(1, battery.percentage)) : 0
     readonly property color litColor: charge < 0.2 && !plugged ? Theme.blood : Theme.neon
     readonly property alias hitItem: hit
-    readonly property real nominalTrackWidth: 216
-    readonly property real trackWidth: Math.min(nominalTrackWidth,
-        Math.max(0, width - Math.max(0, centerGap) - 24))
+    readonly property real trackWidth: Math.max(0, Math.min(216, width - 24))
 
     height: Theme.frameWidth
     visible: available

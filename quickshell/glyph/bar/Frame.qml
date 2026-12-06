@@ -346,15 +346,7 @@ PanelWindow {
         width: parent.width
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        centerGap: workspaceDots.width
         frameHidden: root.hidden
-    }
-
-    WorkspaceDots {
-        id: workspaceDots
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        screen: parent.screen
     }
 
     // D1 v2: шкалы — сама лента рамки: левый пробег = яркость (plasma),
