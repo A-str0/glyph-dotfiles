@@ -6,7 +6,6 @@ NotificationPreview 1.0 NotificationPreview.qml
 NotifBar 1.0 NotifBar.qml
 NotifExpand 1.0 NotifExpand.qml
 TrayDock 1.0 TrayDock.qml
-WorkspaceDots 1.0 WorkspaceDots.qml
 FrameGauge 1.0 FrameGauge.qml
 FrameDrop 1.0 FrameDrop.qml
 PowerGlyph 1.0 PowerGlyph.qml

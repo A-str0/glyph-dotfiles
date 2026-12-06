@@ -107,7 +107,7 @@ ff = "chromium"            # алиас-запуск: своя команда «
 
 | Каталог | Содержимое |
 |---|---|
-| `bar/` | рамка (`Frame.qml`), шкалы на контуре (`FrameGauge.qml`), островок (`Island.qml`, `IslandPanel.qml`, `StatusRow.qml`, `NotificationPreview.qml`), док трея (`TrayDock.qml`), история уведомлений (`NotifExpand.qml`), OSD-пилюли (`Osd.qml`), точки воркспейсов (`WorkspaceDots.qml`) |
+| `bar/` | рамка (`Frame.qml`), шкалы на контуре (`FrameGauge.qml`), островок (`Island.qml`, `IslandPanel.qml`, `StatusRow.qml`, `NotificationPreview.qml`), док трея (`TrayDock.qml`), история уведомлений (`NotifExpand.qml`), OSD-пилюли (`Osd.qml`) |
 | `launcher/` | лаунчер-командная строка: поле + плоский список строк (`Launcher.qml`, `ResultsView.qml`); реестр глаголов и строки — в `logic/` |
 | `services/` | синглтоны-обёртки внешних CLI: Net (iwctl/iwd), Bt (bluetoothctl), Audio (wpctl), Backlight (sysfs), Niri (niri msg), SysInfo (/proc), Notifs (FreeDesktop), Hud (nudge), RegistryHost (реестр лаунчера), Commands (tomllib-мост commands.toml). MPRIS доступен через Quickshell; название трека используется в свёрнутой пилюле. |
 | `logic/` | чистые JS-модули (парсеры, fuzzy, реестр/строки лаунчера, геометрия рамки) — тестируются в node |

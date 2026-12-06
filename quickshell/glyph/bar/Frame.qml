@@ -56,6 +56,8 @@ PanelWindow {
     // слое рамки (Top) — включается вместе с wallpaper-dim (ipc vignette),
     // гаснет на пустом рабочем столе. Гаусс-спад smoothstep, сила 0.5.
     property bool vignetteDim: false
+    // Истина только для экрана, на котором Launcher получил клавиатурный фокус.
+    property bool launcherActive: false
 
     RadialGradient {
         anchors.fill: parent
@@ -98,6 +100,15 @@ PanelWindow {
     // Высота островка для OSD-слайда (task 19.1 D): угол низа островка —
     // стартовая точка поповеров; shell.qml прокидывает её в Osd-делегаты.
     readonly property real islandHeight: island.height
+
+    // The launcher uses the same live hit rectangle as the frame input mask,
+    // independent of the battery track's visual layout.
+    readonly property var batteryHitGeometry: ({
+        x: powerGlyph.x + powerGlyph.hitItem.x,
+        y: powerGlyph.y + powerGlyph.hitItem.y,
+        width: powerGlyph.hitItem.width,
+        height: powerGlyph.hitItem.height,
+    })
 
     // Радиус вогнутых fillets стыка ленты и боков островка. Спека Q7 хотела
     // r=28 (стенд предполагал высоту пилюли ~34px); в коде фактически 25px
@@ -346,15 +357,7 @@ PanelWindow {
         width: parent.width
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        centerGap: workspaceDots.width
         frameHidden: root.hidden
-    }
-
-    WorkspaceDots {
-        id: workspaceDots
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        screen: parent.screen
     }
 
     // D1 v2: шкалы — сама лента рамки: левый пробег = яркость (plasma),
@@ -451,6 +454,7 @@ PanelWindow {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
+        launcherActive: root.launcherActive
     }
 
     // Невидимая hit-зона, повторяющая геометрию островка — её читает mask выше.

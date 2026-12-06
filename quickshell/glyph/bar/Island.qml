@@ -13,6 +13,8 @@ Item {
 
     // Публичный контракт (см. brief): expanded — факт ховера.
     property bool expanded: false
+    // Launcher replaces the normal island contents on its focused screen.
+    property bool launcherActive: false
     // Критичные неразобранные уведомления — заполнен синглтоном Notifs (Task 5).
     readonly property int criticalCount: Notifs.criticalCount
     // Уведа, показываемая в состоянии notification (Task 5); null — нечего показывать.
@@ -67,8 +69,10 @@ Item {
     readonly property real halfSpan: padding + maxSlotWidth + slotGap + clockText.width / 2
     // В notification геометрию диктует карточка уведа (ширина 460, ховер 560;
     // высота по числу строк 1–3 / 1–10) — пилюля «заполняется» уведой.
-    width: expanded ? expandedWidth : (notifShown ? notifBar.implicitWidth : 2 * halfSpan)
-    height: expanded ? expandedHeight : (notifShown ? notifBar.implicitHeight : collapsedHeight)
+    width: launcherActive ? 2 * halfSpan
+        : (expanded ? expandedWidth : (notifShown ? notifBar.implicitWidth : 2 * halfSpan))
+    height: launcherActive ? collapsedHeight
+        : (expanded ? expandedHeight : (notifShown ? notifBar.implicitHeight : collapsedHeight))
 
     // Q4: раскрытие/сворачивание — ease-out 150 ms (не spring): «тихий» темп,
     // морф ширины живьём двигает fillets Frame.qml (биндинг islandWidth читает
@@ -98,6 +102,7 @@ Item {
     // PointerHandler не имеет anchors и следит за parent по умолчанию).
     HoverHandler {
         id: hover
+        enabled: !root.launcherActive
         onHoveredChanged: {
             if (hover.hovered) {
                 collapseTimer.stop();
@@ -184,6 +189,7 @@ Item {
     // Клик по свёрнутому островку раскрывает панель с историей (mouse-hover
     // уже раскрывает; клик — фолбэк, см. brief Step 3).
     TapHandler {
+        enabled: !root.launcherActive
         onTapped: {
             // Уведа-карточка сама решает клики (default-действие/close).
             if (root.notifShown) return;
@@ -227,6 +233,7 @@ Item {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: parent.width
+            visible: !root.launcherActive
 
             // Collapsed row hides while the panel or notification card is shown.
             Item {
@@ -344,7 +351,7 @@ Item {
             // затухания (и не раньше — иначе фейд не виден).
             opacity: root.expanded ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 80 } }
-            visible: opacity > 0.01
+            visible: !root.launcherActive && opacity > 0.01
         }
     }
 }

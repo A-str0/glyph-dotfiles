@@ -7,17 +7,15 @@ import "../theme" 1.0
 Item {
     id: root
     property bool frameHidden: false
-    property real centerGap: 20
     readonly property var battery: UPower.displayDevice
     readonly property bool available: battery !== null && battery.isPresent && battery.isLaptopBattery
-    readonly property bool hovered: hit.containsMouse && !frameHidden
+    readonly property bool hovered: available && hit.containsMouse && !frameHidden
     readonly property bool plugged: !UPower.onBattery
     readonly property bool charging: available && battery.state === UPowerDeviceState.Charging
     readonly property real charge: available ? Math.max(0, Math.min(1, battery.percentage)) : 0
     readonly property color litColor: charge < 0.2 && !plugged ? Theme.blood : Theme.neon
     readonly property alias hitItem: hit
-    readonly property real railWidth: Math.min(108, Math.max(0, (width - centerGap) / 2 - 12))
-    readonly property real glyphWidth: centerGap + 2 * (railWidth + 12)
+    readonly property real trackWidth: Math.max(0, Math.min(216, width - 24))
 
     height: Theme.frameWidth
     visible: available
@@ -35,29 +33,23 @@ Item {
         duration: 1150
     }
 
-    Repeater {
-        model: 10
-        delegate: Rectangle {
-            required property int index
-            readonly property bool onLeft: index < 5
-            readonly property int step: index % 5
-            readonly property real level: Math.max(0, Math.min(1, root.charge * 5 - step))
-            readonly property real offset: root.centerGap / 2 + 12 + step * (width + 3)
-            x: root.width / 2 + (onLeft ? -offset - width : offset)
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, (root.railWidth - 12) / 5)
-            height: 4
-            radius: 2
-            color: Qt.rgba(Theme.steel.r, Theme.steel.g, Theme.steel.b, 0.5)
+    Rectangle {
+        id: track
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.trackWidth
+        height: 2
+        radius: height / 2
+        color: Qt.rgba(Theme.steel.r, Theme.steel.g, Theme.steel.b, 0.5)
 
-            Rectangle {
-                width: parent.width * parent.level
-                height: parent.height
-                x: parent.onLeft ? parent.width - width : 0
-                radius: parent.radius
-                color: root.litColor
-                opacity: root.hovered ? 1 : 0.78 + 0.22 * root.wake
-            }
+        Rectangle {
+            id: fill
+            x: 0
+            width: track.width * root.charge
+            height: track.height
+            radius: track.radius
+            color: root.litColor
+            opacity: root.hovered ? 1 : 0.78 + 0.22 * root.wake
         }
     }
 
@@ -140,7 +132,7 @@ Item {
     MouseArea {
         id: hit
         anchors.horizontalCenter: parent.horizontalCenter
-        width: root.available && !root.frameHidden ? root.glyphWidth : 0
+        width: root.available && !root.frameHidden ? root.trackWidth : 0
         height: width > 0 ? parent.height : 0
         hoverEnabled: true
         acceptedButtons: Qt.NoButton

@@ -7,6 +7,7 @@ import QtQuick
 import "bar" 1.0
 import "launcher" 1.0
 import "logic/mru.js" as MruLogic
+import "logic/screen-state.js" as ScreenState
 import "services" 1.0
 
 ShellRoot {
@@ -18,6 +19,58 @@ ShellRoot {
     property bool launcherOpen: false
     // Виньетка обоев (wallpaper-dim дергает ipc vignette on|off).
     property bool wallpaperVignette: false
+    // Output selected from Niri's focused workspace before opening; this picks
+    // the island whose contents are replaced by the launcher.
+    property string launcherScreenName: ""
+    // Геометрия островков хранится отдельно по экрану: активный launcher может
+    // схлопнуть только свой островок, пока другие остаются раскрытыми.
+    property var islandGeometryByScreen: ({})
+    // The launcher subtracts the frame's actual battery hover target from its
+    // input mask, so this stays correct across PowerGlyph layout variants.
+    property var batteryHitGeometryByScreen: ({})
+
+    function setIslandGeometry(screenName, width, height) {
+        const geometries = Object.assign({}, root.islandGeometryByScreen);
+        geometries[screenName] = { width: width, height: height };
+        root.islandGeometryByScreen = geometries;
+    }
+
+    function islandGeometryForScreen(screenName) {
+        return root.islandGeometryByScreen[screenName] || ({ width: 0, height: 0 });
+    }
+
+    function setBatteryHitGeometry(screenName, geometry) {
+        const geometries = Object.assign({}, root.batteryHitGeometryByScreen);
+        geometries[screenName] = {
+            x: geometry.x,
+            y: geometry.y,
+            width: geometry.width,
+            height: geometry.height,
+        };
+        root.batteryHitGeometryByScreen = geometries;
+    }
+
+    function batteryHitGeometryForScreen(screenName) {
+        return root.batteryHitGeometryByScreen[screenName]
+            || ({ x: 0, y: 0, width: 0, height: 0 });
+    }
+
+    function reconcileScreenState() {
+        const screenNames = [];
+        for (let index = 0; index < Quickshell.screens.length; index++)
+            screenNames.push(Quickshell.screens[index].name);
+        const reconciled = ScreenState.reconcileScreens(screenNames,
+            root.launcherScreenName, root.islandGeometryByScreen,
+            root.batteryHitGeometryByScreen);
+        const selectionChanged = reconciled.launcherScreenName !== root.launcherScreenName;
+        root.islandGeometryByScreen = reconciled.islandGeometryByScreen;
+        root.batteryHitGeometryByScreen = reconciled.batteryHitGeometryByScreen;
+        if (!selectionChanged) return;
+
+        root.launcherScreenName = reconciled.launcherScreenName;
+        if (root.launcherOpen && root.launcherScreenName !== "")
+            root.launcherFocusRequested(root.launcherScreenName);
+    }
 
     // Слайд OSD из угла островка (task 19.1 D): геометрия островка,
     // прокинутая из Frame-делегата в root (мульти-монитор не различаем —
@@ -27,8 +80,24 @@ ShellRoot {
     property real islandWidth: 0
     property real islandHeight: 0
 
-    // Mod+D and shell IPC requests open the launcher on every screen.
+    // Resolve the compositor-focused output before opening any launcher surface.
+    // If Niri state is unavailable, screen-state chooses the stable name-sorted fallback.
+    function openLauncher(prefill) {
+        const screenNames = [];
+        for (let index = 0; index < Quickshell.screens.length; index++)
+            screenNames.push(Quickshell.screens[index].name);
+        root.launcherScreenName = ScreenState.selectLauncherScreen(
+            screenNames, Niri.focusedOutputName);
+        root.launcherRequested(prefill);
+    }
+
     signal launcherRequested(string prefill)
+    signal launcherFocusRequested(string screenName)
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() { root.reconcileScreenState(); }
+    }
 
     // MRU лаунчера (D5): { id: { n, t } } — id приложения или строки реестра.
     // Файл XDG_STATE_HOME/glyph/launcher-mru.json
@@ -62,10 +131,10 @@ ShellRoot {
         target: "launcher"
         function toggle(): void {
             if (root.launcherOpen) root.launcherOpen = false;
-            else root.launcherRequested("");
+            else root.openLauncher("");
         }
         function open(msg: string): void {
-            root.launcherRequested(msg);
+            root.openLauncher(msg);
         }
     }
 
@@ -123,14 +192,25 @@ ShellRoot {
             property var modelData
             screen: modelData
             vignetteDim: root.wallpaperVignette
+            launcherActive: root.launcherScreenName === modelData.name
             // Geometry → root: биндинги уже живые в Frame (island.width);
-            // Component.onCompleted для первичной инициализации (changed
-            // сработает и без него, но только при первом раскладе).
-            onIslandWidthChanged: root.islandWidth = islandWidth
-            onIslandHeightChanged: root.islandHeight = islandHeight
+            // global dimensions still serve the existing OSD, while the map
+            // preserves exact geometry for each screen's launcher.
+            onIslandWidthChanged: {
+                root.islandWidth = islandWidth;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+            }
+            onIslandHeightChanged: {
+                root.islandHeight = islandHeight;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+            }
+            onBatteryHitGeometryChanged:
+                root.setBatteryHitGeometry(modelData.name, batteryHitGeometry);
             Component.onCompleted: {
                 root.islandWidth = islandWidth;
                 root.islandHeight = islandHeight;
+                root.setIslandGeometry(modelData.name, islandWidth, islandHeight);
+                root.setBatteryHitGeometry(modelData.name, batteryHitGeometry);
             }
         }
     }
@@ -156,12 +236,28 @@ ShellRoot {
             property var modelData
             screen: modelData
             opened: root.launcherOpen
+            islandWidth: root.islandGeometryForScreen(modelData.name).width
+            islandHeight: root.islandGeometryForScreen(modelData.name).height
+            batteryHitGeometry: root.batteryHitGeometryForScreen(modelData.name)
+            displaySelectionResolved: root.launcherScreenName !== ""
+            displaysLauncher: root.launcherScreenName === modelData.name
             onOpenRequested: root.launcherOpen = true
             onCloseRequested: root.launcherOpen = false
+            onPresentingChanged: {
+                if (!presenting && screen && root.launcherScreenName === screen.name)
+                    root.launcherScreenName = "";
+            }
 
             Connections {
                 target: root
-                function onLauncherRequested(prefill) { launcherInstance.open(prefill); }
+                function onLauncherRequested(prefill) {
+                    if (launcherInstance.displaysLauncher) launcherInstance.open(prefill);
+                }
+                function onLauncherFocusRequested(screenName) {
+                    if (launcherInstance.opened && launcherInstance.screen
+                        && launcherInstance.screen.name === screenName)
+                        launcherInstance.focusLauncherInput();
+                }
             }
         }
     }
